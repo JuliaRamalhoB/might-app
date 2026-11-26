@@ -72,6 +72,29 @@ label{font-size:13px;font-weight:600;display:block;margin-top:14px;letter-spacin
 @keyframes sp{to{transform:rotate(360deg)}}
 .center{text-align:center}
 .logo{height:26px}
+.coin{background:rgba(28,30,40,.75);color:#fff;border:0;border-radius:20px;padding:7px 12px;font:700 14px Mona,sans-serif;cursor:pointer}
+.skins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.skin{background:rgba(255,255,255,.12);border:2px solid transparent;border-radius:14px;padding:8px;text-align:center;font-size:13px}
+.skin.on{border-color:#C5F000}
+.skin img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.skin .btn{padding:9px;font-size:13px;margin-top:6px}
+.chat{display:flex;flex-direction:column;gap:8px;margin:10px 0;flex:1}
+.msg{max-width:86%;padding:10px 12px;border-radius:14px;font-size:14.5px;line-height:1.45}
+.msg.bot{background:rgba(255,255,255,.95);color:var(--dark);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:var(--btn);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.qr{display:flex;flex-wrap:wrap;gap:6px}
+.qr button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:18px;padding:8px 12px;font:500 13px Mona,sans-serif;cursor:pointer}
+.qr button.on{background:#C5F000;color:var(--dark);border-color:#C5F000}
+.inrow{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:inherit}
+.inrow input{margin:0}
+.inrow .btn{width:auto;margin:0;padding:0 16px}
+#sk{width:100%;aspect-ratio:1;background:#0b1530;border-radius:12px;display:block;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center;margin:8px 0}
+.pad button{border:0;border-radius:10px;font-size:20px;color:#fff;cursor:pointer;touch-action:manipulation}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.pad.p1 button{background:#358EC0}.pad.p2 button{background:#E0457B}
+.pad.flip{transform:rotate(180deg)}
+.score{display:flex;justify-content:space-between;font-weight:700;margin:6px 0}
 </style>
 </head>
 <body>
@@ -112,19 +135,32 @@ function rng(seed){let s=seed>>>0||1;return()=>((s=Math.imul(s^(s>>>15),22468225
 function hash(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 
+/* Interesses (para o Coach encontrar coisas em comum) */
+const HOBBIES=['Surf','Música','Fotografia','Gaming','Futebol','Cozinhar','Viajar','Leitura','Yoga','Programar','Desenho','Voluntariado'];
+const BOOKS=['Sapiens','Atomic Habits','O Principezinho','1984','Ensaio sobre a Cegueira','Harry Potter','Os Maias','Steve Jobs'];
+const FILMS=['Interstellar','O Rei Leão','Matrix','Parasitas','La La Land','Oppenheimer','Toy Story','O Padrinho'];
+// hobby → talento que costuma acompanhar (regra explicável usada pelo Coach)
+const HOBBY_TALENT={Programar:'Solver',Gaming:'Strategizer',Desenho:'Translator',Fotografia:'Translator',Voluntariado:'Energizer',Viajar:'Communicator',Leitura:'Learner',Futebol:'Leader',Cozinhar:'Organizer',Música:'Communicator',Yoga:'Planner',Surf:'Achiever'};
+/* Skins (figuras do Art Kit). As 3 primeiras são grátis. */
+const SKINS=[['Air Force',0],['Art Deco',0],['Diogo Machado',120],['Hippie',0],['Matrioska',60],['Mondrian',80],['Mystic Pink',100],['Pop Art',60],['Retro Mandala',90],['Surf',40]];
+
 /* 30 pessoas fictícias com pesos (para Descobrir) */
 const PEOPLE = (()=>{const r=rng(42);const out=[];
   for(let i=0;i<30;i++){const w={};
     for(const d of 'PTC'){const tags=DIMS[d].tags;const n=3+Math.floor(r()*3);const cnt={};let tot=0;
       for(let k=0;k<n*2;k++){const t=pick(tags,r);const v=1+Math.floor(r()*3);cnt[t]=(cnt[t]||0)+v;tot+=v}
       w[d]={};for(const t in cnt)w[d][t]=cnt[t]/tot}
-    out.push({name:(NAMES[i%NAMES.length].split(' ')[0])+' '+String.fromCharCode(65+(i*7)%26)+'.',job:JOBS[i%JOBS.length],ppl:(i%PPL)+1,fig:(i%FIGS)+1,w})}
+    const pickN=(arr,n)=>{const c=[...arr];const o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(r()*c.length),1)[0]);return o};
+    out.push({name:(NAMES[i%NAMES.length].split(' ')[0])+' '+String.fromCharCode(65+(i*7)%26)+'.',job:JOBS[i%JOBS.length],ppl:(i%PPL)+1,fig:(i%FIGS)+1,w,
+      hobbies:pickN(HOBBIES,3),books:pickN(BOOKS,2),films:pickN(FILMS,2)})}
   return out})();
 
 /* ===================== ESTADO ===================== */
 const KEY='might-v1';
 let S = JSON.parse(localStorage.getItem(KEY)||'null') || {name:'',self:{},tagline:'',fig:1,sent:[],asked:false,inbox:[],accepted:[],screen:'landing'};
+S.coins??=0;S.owned??=[];S.interests??={hobbies:[],books:[],films:[]};S.chat??=[];S.games??=0;
 let V = {}; // estado volátil de ecrã
+function earn(n,why){S.coins+=n;save();toast(`+${n} 🪙 ${why}`)}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const UNLOCK=3;
 const unlocked=()=>S.accepted.length>=UNLOCK;
@@ -204,7 +240,7 @@ SCREENS.pick=()=>{const d=V.d,D=DIMS[d],sel=V.sel||{};const order='PTC';const id
   <button class="btn" ${sel[d]?'':'disabled'} onclick="${last?(other?'finishSend()':'finishSelf()'):`go('pick',{...V,d:'${order[idx+1]}'})`}">${last?(other?'Enviar MighT':'Ver o meu MighT'):'Seguinte'}</button>
 </div>`};
 
-function finishSelf(){S.self={...V.sel};go('loading',{busy:1});setTimeout(()=>{S.tagline=makeTagline(S.self);S.fig=figFor(S.self);go('selfdone')},1600)}
+function finishSelf(){S.self={...V.sel};go('loading',{busy:1});setTimeout(()=>{S.tagline=makeTagline(S.self);S.fig=figFor(S.self);if(!S.owned.includes(S.fig))S.owned.push(S.fig);if(!S.coins)S.coins=20;go('selfdone')},1600)}
 
 SCREENS.loading=()=>`<div class="scr blue center" style="justify-content:center">
   <div class="spin"></div><h2>A IA está a criar o teu MighT…</h2><p class="muted">${S.self.P} · ${S.self.T} · ${S.self.C}</p></div>`;
@@ -232,7 +268,7 @@ SCREENS.send=()=>`<div class="scr light">
   <button class="btn" onclick="const to=document.getElementById('to').value.trim();if(!to){toast('Escreve o nome da pessoa');return}go('pick',{mode:'send',d:'P',to,circle:document.getElementById('ci').value,sel:{}})">Escolher as 3 palavras</button>
 </div>`;
 
-function finishSend(){S.sent.push({to:V.to,circle:V.circle,...V.sel,when:Date.now()});save();go('sent',{to:V.to})}
+function finishSend(){S.sent.push({to:V.to,circle:V.circle,...V.sel,when:Date.now()});save();const to=V.to;go('sent',{to});earn(10,'por mandares um MighT')}
 
 SCREENS.sent=()=>`<div class="scr blue">
   <div class="top"><span></span><span class="eyebrow dk">MighT enviado</span><span></span></div>
@@ -249,7 +285,7 @@ SCREENS.sent=()=>`<div class="scr blue">
 </div>`;
 
 function askLink(){const link=`https://might.epic/r/${encodeURIComponent(first(S.name).toLowerCase())}-${(hash(S.name)%9000)+1000}`;
-  S.asked=true;save();
+  if(!S.asked){S.asked=true;S.coins+=5}save();
   const share=()=>{try{navigator.clipboard.writeText(link)}catch(e){}toast('Link copiado: '+link)};
   if(navigator.share){navigator.share({title:'MighT',text:`${first(S.name)} pede-te um MighT: 3 palavras que o/a descrevem.`,url:link}).catch(share)}else share();
   // simula respostas a chegar
@@ -257,6 +293,7 @@ function askLink(){const link=`https://might.epic/r/${encodeURIComponent(first(S
 
 SCREENS.home=()=>{const n=S.accepted.length;const pending=S.inbox.length;const t=allTags();
   return `<div class="scr blue">
+  <div class="top"><button class="coin" onclick="go('shop')">🪙 ${S.coins}</button><button class="coin" onclick="go('coach')">🤖 Coach</button></div>
   <div class="center"><div class="dk" style="font-size:20px">Olá,</div><h1 class="dk" style="margin-top:0">${esc(S.name)}</h1></div>
   ${unlocked()?`<button class="btn" style="width:auto;margin:0 auto;padding:10px 18px" onclick="go('all')">VER ALL MIGHT</button>`:`<div class="center dk" style="font-weight:600">${n}/${UNLOCK} MighTs aceites para desbloquear</div><div class="progress" style="max-width:220px;margin:8px auto">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
   <img class="fig" src="${figSrc(S.fig)}" alt="">
@@ -268,6 +305,11 @@ SCREENS.home=()=>{const n=S.accepted.length;const pending=S.inbox.length;const t
     <div class="row ${unlocked()?'':'lock'}" onclick="gate('card')"><div class="ico">${unlocked()?'🎴':'🔒'}</div><div><b>O MEU CARD</b><small>Descarrega ou partilha</small></div><span class="ch">›</span></div>
     <div class="row ${unlocked()?'':'lock'}" onclick="gate('discover')"><div class="ico">${unlocked()?'🔎':'🔒'}</div><div><b>PESSOAS COMO TU</b><small>Por % de semelhança</small></div><span class="ch">›</span></div>
     <div class="row ${unlocked()?'':'lock'}" onclick="gate('jobs')"><div class="ico">${unlocked()?'🚀':'🔒'}</div><div><b>FUNÇÕES IDEAIS</b><small>O teu próximo passo</small></div><span class="ch">›</span></div>
+  </div>
+  <div class="panel">
+    <div class="row" onclick="go('coach')"><div class="ico">🤖</div><div><b>COACH MIGHT</b><small>Conexões em comum e o teu emprego ideal</small></div><span class="ch">›</span></div>
+    <div class="row" onclick="go('snake')"><div class="ico">🐍</div><div><b>DUELO SNAKE</b><small>Desafia uma conexão · ganha moedas</small></div><span class="ch">›</span></div>
+    <div class="row" onclick="go('shop')"><div class="ico">🛍️</div><div><b>MERCADINHO</b><small>${S.coins} moedas · troca de skin</small></div><span class="ch">›</span></div>
   </div>
   <button class="link" onclick="if(confirm('Recomeçar do zero?')){localStorage.removeItem(KEY);location.reload()}">Recomeçar</button>
 </div>`};
@@ -288,8 +330,8 @@ SCREENS.inbox=()=>`<div class="scr purple">
 </div>`;
 
 function respond(id,ok){const i=S.inbox.findIndex(m=>m.id===id);if(i<0)return;const m=S.inbox.splice(i,1)[0];
-  const was=unlocked();if(ok)S.accepted.push(m);save();
-  if(ok&&!was&&unlocked()){go('unlocked')}else{render();toast(ok?'MighT aceite ✓':'MighT recusado')}}
+  const was=unlocked();if(ok){S.accepted.push(m);S.coins+=15}save();
+  if(ok&&!was&&unlocked()){go('unlocked')}else{render();toast(ok?'MighT aceite ✓ +15 🪙 nova conexão':'MighT recusado')}}
 
 SCREENS.unlocked=()=>`<div class="scr purple center" style="justify-content:center">
   <div style="font-size:54px">🔓</div>
@@ -412,6 +454,142 @@ SCREENS.jobs=()=>{const me=myWeights();const t=allTags();
   <button class="btn sec" onclick="go('send')">Mandar mais um MighT</button>
 </div>`};
 
+/* ===================== MERCADINHO (moedas + skins) ===================== */
+const owns=i=>SKINS[i-1][1]===0||S.owned.includes(i)||i===S.fig;
+SCREENS.shop=()=>`<div class="scr purple">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">Mercadinho</span><span class="coin">🪙 ${S.coins}</span></div>
+  <h1>Quanto mais conexões, mais moedas.</h1>
+  <div class="panel" style="padding:10px 14px;font-size:14px">
+    💌 Mandar um MighT <b>+10</b> · 🤝 Aceitar um MighT (nova conexão) <b>+15</b><br>🔗 Pedir MighTs <b>+5</b> · 🐍 Ganhar um duelo Snake <b>+25</b> · jogar <b>+5</b>
+  </div>
+  <div class="skins">${SKINS.map(([n,p],k)=>{const i=k+1,on=S.fig===i,have=owns(i);
+    return `<div class="skin ${on?'on':''}"><img src="${figSrc(i)}" alt="${n}" loading="lazy"><b>${n}</b><br>
+    ${on?'<small>✓ Em uso</small>':have?`<button class="btn dk2" onclick="S.fig=${i};save();render();toast('Skin ${n} equipada')">Usar</button>`
+      :`<button class="btn" ${S.coins<p?'disabled':''} onclick="buySkin(${i})">🪙 ${p}</button>`}
+    <br><small class="muted">${p===0?'Grátis':have?'Tua':'Premium'}</small></div>`}).join('')}</div>
+  <p class="muted center" style="font-size:12.5px;margin-top:14px">Cada skin mantém o estilo de um só artista.</p>
+  <button class="btn dk2" onclick="go('send')">Ganhar moedas: mandar um MighT</button>
+</div>`;
+function buySkin(i){const [n,p]=SKINS[i-1];if(S.coins<p){toast('Moedas insuficientes');return}S.coins-=p;S.owned.push(i);S.fig=i;save();render();toast(`🎉 Compraste ${n}!`)}
+
+/* ===================== DUELO SNAKE (2 pessoas) ===================== */
+let G=null;
+const opponents=()=>{const n=[...new Set([...S.accepted.map(m=>m.from),...S.sent.map(m=>m.to)])];return n.length?n:['Rita','Tiago']};
+SCREENS.snake=()=>{
+  if(!V.play){const ops=opponents();V.opp??=ops[0];V.mode??='local';
+    return `<div class="scr navy">
+    <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">Duelo Snake</span><span class="coin">🪙 ${S.coins}</span></div>
+    <h1>Desafia uma conexão 🐍</h1>
+    <p class="muted">Apanha mais MighTs ✦ do que o adversário. Quem bater na parede, em si próprio ou no outro perde. Primeiro a 8 ganha.</p>
+    <label>Adversário</label>
+    <div class="qr" style="margin-top:6px">${ops.map(o=>`<button class="${V.opp===o?'on':''}" onclick="V.opp='${esc(o).replace(/'/g,'')}';render()">${esc(o)}</button>`).join('')}</div>
+    <label>Como jogam?</label>
+    <div class="qr" style="margin-top:6px">
+      <button class="${V.mode==='local'?'on':''}" onclick="V.mode='local';render()">👥 Os dois no mesmo telemóvel</button>
+      <button class="${V.mode==='bot'?'on':''}" onclick="V.mode='bot';render()">🤖 ${esc(first(V.opp))} joga à distância (simulado)</button>
+    </div>
+    <div class="panel" style="padding:10px 14px;font-size:13.5px">${V.mode==='local'?'Pousem o telemóvel na mesa, frente a frente: tu usas os botões azuis (em baixo), '+esc(first(V.opp))+' os rosa (em cima). No PC: setas vs. WASD.':'Simulamos a jogada de '+esc(first(V.opp))+'. Num produto real seria um link de desafio em tempo real.'}</div>
+    <button class="btn" onclick="V.play=1;render();startSnake()">Começar duelo</button>
+    </div>`}
+  const pad=(p,cls)=>`<div class="pad ${p} ${cls||''}">${[['u','▲','U'],['l','◀','L'],['d','▼','D'],['r','▶','R']].map(([c,s,d])=>`<button class="${c}" onpointerdown="event.preventDefault();snakeDir(${p==='p1'?1:2},'${p==='p2'?{U:'D',D:'U',L:'R',R:'L'}[d]:d}')">${s}</button>`).join('')}</div>`;
+  return `<div class="scr navy" style="padding-top:12px">
+    ${V.mode==='local'?pad('p2','flip'):''}
+    <div class="score"><span style="color:#7cc4ff">Tu · <span id="s1">0</span></span><span id="sres"></span><span style="color:#ff8fb8">${esc(first(V.opp))} · <span id="s2">0</span></span></div>
+    <canvas id="sk" width="400" height="400"></canvas>
+    ${pad('p1')}
+    <div id="send" style="display:none">
+      <button class="btn" onclick="V.play=0;render()">Jogar outra vez</button>
+      <button class="btn dk2" onclick="go('send',{to:'${esc(first(V.opp)).replace(/'/g,'')}'})">Mandar um MighT a ${esc(first(V.opp))}</button>
+      <button class="link" onclick="go('home')">Voltar</button>
+    </div>
+  </div>`};
+const DIRV={U:{x:0,y:-1},D:{x:0,y:1},L:{x:-1,y:0},R:{x:1,y:0}};
+function snakeDir(p,d){if(!G)return;const s=p===1?G.a:G.b;if(p===2&&G.bot)return;const v=DIRV[d];if(v.x===-s.dir.x&&v.y===-s.dir.y)return;s.next=v}
+document.addEventListener('keydown',e=>{if(!G)return;const m={ArrowUp:[1,'U'],ArrowDown:[1,'D'],ArrowLeft:[1,'L'],ArrowRight:[1,'R'],w:[2,'U'],s:[2,'D'],a:[2,'L'],d:[2,'R']}[e.key.length===1?e.key.toLowerCase():e.key];if(m){e.preventDefault();snakeDir(...m)}});
+function startSnake(){const N=20;
+  const mk=(x,dx)=>({body:[{x,y:10},{x:x-dx,y:10},{x:x-2*dx,y:10}],dir:{x:dx,y:0},next:{x:dx,y:0},score:0});
+  G={N,a:mk(4,1),b:mk(15,-1),bot:V.mode==='bot',food:null,over:false};
+  const free=()=>{let f;do f={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};while([...G.a.body,...G.b.body].some(c=>c.x===f.x&&c.y===f.y));return f};
+  G.food=free();
+  const cv=document.getElementById('sk'),x=cv.getContext('2d'),C=cv.width/N;
+  const draw=()=>{x.fillStyle='#0b1530';x.fillRect(0,0,cv.width,cv.height);
+    x.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<N;i++)for(let j=(i%2);j<N;j+=2)x.fillRect(i*C,j*C,C,C);
+    x.font=`${C}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#C5F000';x.fillText('✦',G.food.x*C+C/2,G.food.y*C+C/2+1);
+    for(const [s,col] of [[G.a,'#358EC0'],[G.b,'#E0457B']])s.body.forEach((c,i)=>{x.fillStyle=i?col:'#fff';x.beginPath();x.roundRect?x.roundRect(c.x*C+1,c.y*C+1,C-2,C-2,5):x.rect(c.x*C+1,c.y*C+1,C-2,C-2);x.fill()})};
+  const botMove=()=>{const s=G.b,h=s.body[0];let best=null,bd=1e9;
+    for(const v of Object.values(DIRV)){if(v.x===-s.dir.x&&v.y===-s.dir.y)continue;const n={x:h.x+v.x,y:h.y+v.y};
+      if(n.x<0||n.y<0||n.x>=N||n.y>=N||[...G.a.body,...G.b.body].some(c=>c.x===n.x&&c.y===n.y))continue;
+      const d=Math.abs(n.x-G.food.x)+Math.abs(n.y-G.food.y)+(Math.random()<.15?3:0);if(d<bd){bd=d;best=v}}
+    if(best)s.next=best};
+  const end=(msg,win)=>{G.over=true;clearInterval(G.t);document.getElementById('sres').textContent=msg;document.getElementById('send').style.display='block';
+    S.games++;S.coins+=5+(win?25:0);save();toast(win?'🏆 Ganhaste! +30 🪙':'+5 🪙 por jogares');G=null};
+  const tick=()=>{if(S.screen!=='snake'||!document.getElementById('sk')){clearInterval(G.t);G=null;return}
+    if(G.bot)botMove();
+    const heads=[G.a,G.b].map(s=>{s.dir=s.next;const h=s.body[0];return{x:h.x+s.dir.x,y:h.y+s.dir.y}});
+    const occ=[...G.a.body,...G.b.body];
+    const dead=heads.map(h=>h.x<0||h.y<0||h.x>=N||h.y>=N||occ.some(c=>c.x===h.x&&c.y===h.y));
+    if(heads[0].x===heads[1].x&&heads[0].y===heads[1].y)dead[0]=dead[1]=true;
+    if(dead[0]||dead[1]){draw();return end(dead[0]&&dead[1]?'Empate!':dead[1]?'Ganhaste! 🏆':`${first(V.opp)} ganhou`,dead[1]&&!dead[0])}
+    [G.a,G.b].forEach((s,i)=>{s.body.unshift(heads[i]);if(heads[i].x===G.food.x&&heads[i].y===G.food.y){s.score++;G.food=free()}else s.body.pop()});
+    document.getElementById('s1').textContent=G.a.score;document.getElementById('s2').textContent=G.b.score;
+    draw();
+    if(G.a.score>=8||G.b.score>=8)end(G.a.score>=8?'Ganhaste! 🏆':`${first(V.opp)} ganhou`,G.a.score>=8)};
+  draw();G.t=setInterval(tick,150)}
+
+/* ===================== COACH MIGHT (bot) ===================== */
+const NOINT=()=>!S.interests.hobbies.length&&!S.interests.books.length&&!S.interests.films.length;
+function coachSay(html,actions){S.chat.push({who:'bot',html,actions:actions||null});save()}
+function coachInit(){if(S.chat.length)return;
+  coachSay(`Olá ${esc(first(S.name))}! Sou o <b>Coach MighT</b> 🤖. Posso ajudar-te a:<br>• encontrar <b>pessoas com coisas em comum</b> contigo (hobbies, livros, filmes)<br>• comparar <b>como te vês</b> com <b>como os outros te veem</b><br>• sugerir o <b>emprego que mais te encaixa</b>`)}
+const QUICK=[['🤝 Pessoas em comum','match'],['🪞 Como me veem?','mirror'],['💼 Emprego ideal','job'],['🎯 Os meus interesses','ints'],['🪙 Moedas','coins']];
+SCREENS.coach=()=>{coachInit();setTimeout(()=>{const c=document.getElementById('chatend');if(c)c.scrollIntoView({block:'end'})},20);
+  return `<div class="scr purple">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">🤖 Coach MighT</span><button class="back" style="font-size:13px" onclick="S.chat=[];save();render()">limpar</button></div>
+  <div class="chat">${S.chat.map(m=>`<div class="msg ${m.who}">${m.html}${m.actions?`<div class="qr" style="margin-top:8px">${m.actions.map(([l,js])=>`<button style="color:var(--dark);border-color:var(--btn)" onclick="${js}">${l}</button>`).join('')}</div>`:''}</div>`).join('')}
+  ${V.ints?intsPicker():''}
+  </div>
+  <div class="qr">${QUICK.map(([l,k])=>`<button onclick="coachAsk('${k}','${l}')">${l}</button>`).join('')}</div>
+  <div class="inrow" id="chatend"><input id="cq" placeholder="Pergunta ao Coach…" onkeydown="if(event.key==='Enter')coachText()"><button class="btn" onclick="coachText()">➤</button></div>
+</div>`};
+function intsPicker(){const grp=(k,l,arr)=>`<div style="margin-top:8px"><small class="eyebrow">${l}</small><div class="qr" style="margin-top:4px">${arr.map(v=>`<button class="${S.interests[k].includes(v)?'on':''}" onclick="toggleInt('${k}','${v}')">${v}</button>`).join('')}</div></div>`;
+  return `<div class="panel" style="padding:12px">${grp('hobbies','Hobbies',HOBBIES)}${grp('books','Livros',BOOKS)}${grp('films','Filmes',FILMS)}
+  <button class="btn" onclick="V.ints=0;coachSay('Guardado! ✅ ${''}');coachAsk('match','🤝 Pessoas em comum',true)">Guardar e encontrar pessoas</button></div>`}
+function toggleInt(k,v){const a=S.interests[k];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save();render()}
+function coachText(){const el=document.getElementById('cq');const q=(el.value||'').trim();if(!q)return;const t=q.toLowerCase();
+  const k=/comum|conex|amig|pessoa|conhecer|parecid/.test(t)?'match':/emprego|trabalh|carreira|fun[cç]|job|profiss/.test(t)?'job':/vej|veem|acham|pensam|perspet|perspec|opini/.test(t)?'mirror':/hobb|livr|film|interess|gost/.test(t)?'ints':/moeda|loja|skin|mercad|compr/.test(t)?'coins':'?';
+  coachAsk(k,esc(q))}
+function coachAsk(k,label,silent){if(!silent)S.chat.push({who:'me',html:label});save();
+  const me=myWeights(),all=allTags();
+  if(k==='ints'){coachSay('Escolhe os teus hobbies, livros e filmes favoritos 👇 Uso isto para encontrar pessoas com coisas em comum contigo.');V.ints=1}
+  else if(k==='match'){
+    if(NOINT()){coachSay('Primeiro preciso de saber do que gostas. Escolhe alguns hobbies, livros e filmes 👇');V.ints=1}
+    else{const mine=[...S.interests.hobbies,...S.interests.books,...S.interests.films];
+      const ranked=PEOPLE.map(p=>{const theirs=[...p.hobbies,...p.books,...p.films];const common=mine.filter(v=>theirs.includes(v));
+        const sim=similarity(me,p.w);return{p,common,sim,score:common.length/Math.max(3,mine.length)*0.5+sim*0.5}}).sort((a,b)=>b.score-a.score).slice(0,3);
+      coachSay(`Encontrei ${ranked.length} pessoas que deves conhecer:<br>`+ranked.map(({p,common,sim})=>`<br><b>${esc(p.name)}</b> · ${p.job}<br>🔗 Em comum: ${common.length?common.join(', '):'nada ainda — mas MighT parecido'}<br>🧬 MighT ${Math.round(sim*100)}% semelhante`).join('<br>')+
+        `<br><br><small>Pontuação = 50% interesses em comum + 50% semelhança de MighT.</small>`,
+        ranked.flatMap(({p})=>[[`💌 MighT a ${p.name.split(' ')[0]}`,`go('send',{to:'${p.name.split(' ')[0]}'})`],[`🐍 Desafiar`,`go('snake',{opp:'${p.name.split(' ')[0]}'})`]]))}}
+  else if(k==='mirror'){
+    if(!S.accepted.length)coachSay(`Ainda ninguém te deu um MighT. Por agora vês-te como <b>${S.self.P}</b>, <b>${S.self.T}</b> e <b>${S.self.C}</b>. Pede MighTs para eu comparar com o que os outros pensam!`,[['🔗 Pedir MighTs','askLink()']]);
+    else{const conf=[],diff=[];for(const d of 'PTC'){const w=me[d][S.self[d]]||0;if(w>0)conf.push(`${S.self[d]} (${Math.round(w*100)}%)`);else diff.push([d,S.self[d],all[d]])}
+      coachSay(`Com base em <b>${S.accepted.length} MighTs</b>:<br><br>🪞 <b>Tu vês-te:</b> ${S.self.P} · ${S.self.T} · ${S.self.C}<br>👥 <b>Os outros veem:</b> ${all.P} · ${all.T} · ${all.C}<br><br>`+
+        (conf.length?`✅ Confirmam: ${conf.join(', ')}.<br>`:'')+
+        diff.map(([d,s,o])=>`💡 Em ${DIMS[d].name.toLowerCase()}, tu dizes <b>${s}</b> mas os outros dizem <b>${o}</b>: ${PH[o].toLowerCase()} — pode ser um superpoder que ainda não usas.`).join('<br>')+
+        `<br><br>${conf.length>=2?'Tens uma imagem muito alinhada com a forma como te veem. Isso transmite confiança.':'Há uma diferença interessante entre como te vês e como te veem. Vale a pena explorar!'}`,[['📊 Ver All MighT',"gate('all')"],['💼 E o emprego?',"coachAsk('job','💼 Emprego ideal')"]])}}
+  else if(k==='job'){const sc={};
+    for(const t of DIMS.T.tags){sc[t]=(me.T[t]||0)*2+(S.self.T===t?.5:0);for(const h of S.interests.hobbies)if(HOBBY_TALENT[h]===t)sc[t]+=.3}
+    const [best,second]=sorted(sc);const r=ROLES[best[0]];const why=[];
+    if(me.T[best[0]])why.push(`${Math.round(me.T[best[0]]*100)}% de quem te deu MighT vê-te como <b>${best[0]}</b>`);
+    if(S.self.T===best[0])why.push(`tu próprio/a escolheste <b>${best[0]}</b>`);
+    const hb=S.interests.hobbies.filter(h=>HOBBY_TALENT[h]===best[0]);if(hb.length)why.push(`os teus hobbies (${hb.join(', ')}) costumam andar com este talento`);
+    coachSay(`💼 O emprego que mais te encaixa: <b>${r.next}</b><br><br><b>Porquê?</b> ${why.join('; ')||'é o talento com mais peso no teu MighT'}. Junta isso a <b>${all.P}</b> e <b>${all.C}</b>: ${PH[best[0]]}.<br><br>🧭 Percurso: <b>${r.now}</b> → <b>${r.next}</b> → <b>${r.chal}</b><br>`+
+      (second&&second[1]>0?`🔀 Alternativa: <b>${ROLES[second[0]].next}</b> (via ${second[0]}).<br>`:'')+
+      `<br><small>Hipótese, não verdade. ${NOINT()?'Diz-me os teus hobbies para afinar a sugestão.':''}</small>`,
+      [['🚀 Ver funções ideais',"gate('jobs')"],...(NOINT()?[['🎯 Dizer hobbies',"coachAsk('ints','🎯 Os meus interesses')"]]:[])])}
+  else if(k==='coins')coachSay(`Tens <b>${S.coins} 🪙</b>. Ganhas moedas a criar conexões: mandar MighT +10, aceitar MighT +15, pedir +5, ganhar no Snake +25. Gasta-as no Mercadinho em skins premium!`,[['🛍️ Mercadinho',"go('shop')"],['🐍 Jogar Snake',"go('snake')"]]);
+  else coachSay('Ainda estou a aprender 😅 Experimenta perguntar sobre <b>pessoas em comum</b>, <b>como te veem</b> ou o teu <b>emprego ideal</b>.');
+  render()}
+
 /* ===================== RENDER ===================== */
 function render(){
   if(!SCREENS[S.screen])S.screen='landing';
@@ -425,7 +603,7 @@ function render(){
 // Link de demonstração: index.html#demo (perfil fictício já desbloqueado) · #demo-card, #demo-all, etc.
 if(location.hash.startsWith('#demo')){
   S={name:'Joana',self:{P:'Clever',T:'Solver',C:'Integrity'},tagline:'',fig:1,sent:[{to:'Rita',circle:'Colegas',P:'Wise',T:'Leader',C:'Courage'}],asked:true,inbox:[],accepted:[],screen:'home'};
-  S.tagline=makeTagline(S.self);S.fig=figFor(S.self);simulateIncoming(5);S.accepted=S.inbox.splice(0,4);
+  S.tagline=makeTagline(S.self);S.fig=figFor(S.self);S.owned=[S.fig];S.coins=85;S.chat=[];S.games=0;S.interests={hobbies:['Programar','Surf','Música'],books:['Sapiens'],films:['Interstellar','Matrix']};simulateIncoming(5);S.accepted=S.inbox.splice(0,4);
   const sc=location.hash.slice(6);if(sc&&SCREENS[sc])S.screen=sc;save();history.replaceState(null,'',location.pathname);
 }
 render();
