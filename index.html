@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MighT — Potencial & Carreiras</title>
+<style>
+@font-face{font-family:Mona;src:url(assets/mona.ttf) format("truetype");font-weight:200 900;font-stretch:75% 125%}
+:root{--dark:#1C1E28;--btn:#753065;--dblue:#144B86;--lblue:#358EC0;--ok:#3D9061;--ok2:#DBF2E5;--sp:#0A5AA9;--sp2:#A7CDF3;--hid:#E88F3D;--hid2:#FFE5C7;--bgl:#A9C6DE}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d1530;font-family:Mona,system-ui,sans-serif;color:var(--dark)}
+#app{max-width:430px;min-height:100%;margin:0 auto;position:relative;overflow-x:hidden}
+.scr{min-height:100vh;padding:22px 22px 40px;display:flex;flex-direction:column;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.blue{background:linear-gradient(180deg,#D1EAFF,#023460);color:#fff}
+.blue .dk{color:var(--dark)}
+.purple{background:linear-gradient(180deg,#C87BCE,#3E0C42);color:#fff}
+.light{background:var(--bgl)}
+.navy{background:linear-gradient(180deg,#144B86,#0b1d3d);color:#fff}
+h1{font-size:30px;line-height:1.1;margin:8px 0 10px;font-weight:800;letter-spacing:-.5px}
+h2{font-size:20px;margin:6px 0 8px;font-weight:700}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8;font-weight:600}
+p{line-height:1.45;margin:6px 0}
+.muted{opacity:.75;font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:10px;background:var(--btn);color:#fff;font:600 16px Mona,sans-serif;padding:15px;margin-top:12px;cursor:pointer;text-align:center}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sec{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
+.btn.dk2{background:var(--dblue)}
+.link{background:none;border:0;color:inherit;opacity:.8;font:500 15px Mona,sans-serif;margin-top:10px;cursor:pointer;width:100%;padding:8px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;min-height:32px}
+.back{background:none;border:0;color:inherit;font-size:26px;cursor:pointer;padding:0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.chip{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.45);border-radius:8px;padding:15px 6px;text-align:center;font:600 13px Mona,sans-serif;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;color:var(--dark)}
+.chip.on{background:var(--dblue);color:#fff;border-color:var(--dblue)}
+.fig{display:block;margin:10px auto;width:72%;max-width:290px;aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 16px 34px rgba(0,0,0,.35)}
+.tags3{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:8px;margin:12px 0}
+.tags3 div{flex:1;text-align:center;padding:12px 4px;font-size:14px;font-weight:500}
+.tags3 div+div{border-left:1px solid rgba(255,255,255,.4)}
+.panel{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:4px 14px;margin-top:14px}
+.panel.solid{background:rgba(255,255,255,.9);color:var(--dark);padding:14px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;cursor:pointer}
+.row+.row{border-top:1px solid rgba(255,255,255,.2)}
+.ico{width:34px;height:34px;border-radius:50%;background:var(--btn);display:grid;place-items:center;font-size:16px;flex:none}
+.row b{display:block;font-size:15px;letter-spacing:.5px}
+.row small{opacity:.75;font-size:12.5px}
+.row .ch{margin-left:auto;opacity:.7;font-size:20px}
+.lock{opacity:.55}
+input,select{width:100%;font:500 16px Mona,sans-serif;padding:13px;border-radius:10px;border:1px solid rgba(0,0,0,.15);margin-top:6px;background:#fff;color:var(--dark)}
+label{font-size:13px;font-weight:600;display:block;margin-top:14px;letter-spacing:.5px}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:#ccc}
+.pill{display:inline-block;padding:7px 10px;border-radius:6px;font-size:13px;margin:4px 4px 0 0;font-weight:500}
+.p-ok{background:var(--ok2);color:#1d5a37}.p-sp{background:var(--sp2);color:#0a3a6e}.p-hid{background:var(--hid2);color:#8a4a0e}
+.badge{display:inline-block;padding:4px 9px;border-radius:5px;font-size:12px;font-weight:700;color:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.seg button{border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:20px;padding:7px 12px;font:500 13px Mona,sans-serif;cursor:pointer}
+.seg button.on{background:#fff;color:var(--dark)}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:baseline;padding:10px 0}
+.cloud span{font-weight:700;line-height:1.1}
+.bar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:#fff}
+.progress{display:flex;gap:6px;margin:10px 0}
+.progress i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.3)}
+.progress i.on{background:#C5F000}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;z-index:9;max-width:90%;text-align:center;animation:in .2s}
+.card-prev{width:100%;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);margin-top:10px}
+.path{display:flex;gap:6px;margin:10px 0}
+.path div{flex:1;background:rgba(255,255,255,.14);border-radius:8px;padding:9px;font-size:12.5px}
+.path div b{display:block;font-size:10.5px;letter-spacing:1.5px;opacity:.7;margin-bottom:3px}
+.why{font-style:italic;background:rgba(197,240,0,.15);border-left:3px solid #C5F000;padding:8px 10px;border-radius:4px;font-size:14px;margin-top:8px}
+.demo{position:fixed;right:10px;top:10px;z-index:8;background:#C5F000;color:var(--dark);border:0;border-radius:20px;padding:7px 11px;font:700 11px Mona,sans-serif;cursor:pointer;opacity:.85}
+.spin{width:60px;height:60px;border:5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;margin:30px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.logo{height:26px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===================== DADOS ===================== */
+const DIMS = {
+  P:{name:'Personalidade', part:'Cabeça', q:'Qual a palavra que melhor descreve a tua personalidade?', qo:'Qual a palavra que melhor descreve a personalidade de', tags:['Adaptable','Clever','Logic','Extroverted','Humorous','Passionate','Optimistic','Wise','Sensitive','Curious']},
+  T:{name:'Poder', part:'Braço', q:'Qual a palavra que melhor descreve o teu talento?', qo:'Qual a palavra que melhor descreve o talento de', tags:['Achiever','Energizer','Leader','Learner','Organizer','Planner','Solver','Strategizer','Translator','Communicator']},
+  C:{name:'Carácter', part:'Mão', q:'Qual a palavra que melhor descreve o teu carácter?', qo:'Qual a palavra que melhor descreve o carácter de', tags:['Altruism','Collaboration','Freedom','Solidarity','Courage','Discipline','Integrity','Persistence','Maturity','Generosity']}
+};
+const PH = { // fragmentos para a tagline "IA"
+  Adaptable:'Muda de rota sem perder o norte',Clever:'Vê a resposta antes da pergunta acabar',Logic:'Encontra ordem onde outros veem caos',Extroverted:'Enche a sala de energia',Humorous:'Desarma qualquer tensão com uma piada',Passionate:'Faz tudo com o coração inteiro',Optimistic:'Vê o copo meio cheio, sempre',Wise:'Pensa duas vezes e acerta à primeira',Sensitive:'Lê a sala antes de falar',Curious:'Pergunta "porquê?" até chegar ao fundo',
+  Achiever:'fecha o que começa',Energizer:'puxa a equipa para cima',Leader:'mostra o caminho',Learner:'aprende mais depressa do que o mundo muda',Organizer:'põe tudo no sítio certo',Planner:'pensa três passos à frente',Solver:'desfaz nós difíceis',Strategizer:'vê o jogo inteiro',Translator:'traduz ideias complexas em simples',Communicator:'diz o que importa de forma clara',
+  Altruism:'pensa primeiro nos outros',Collaboration:'nunca joga sozinho',Freedom:'sabe quando sair do guião',Solidarity:'está lá quando é preciso',Courage:'não foge das decisões difíceis',Discipline:'é constante quando os outros param',Integrity:'faz o certo mesmo sem ninguém ver',Persistence:'não desiste à primeira',Maturity:'mantém a calma na tempestade',Generosity:'partilha o que sabe sem contar'
+};
+const CIRCLES = ['Família','Amigos','Colegas','Escola','Comunidade','Clientes'];
+const NAMES = ['Sofia Martins','Tiago Almeida','Mariana Lopes','Miguel Ferreira','Inês Esteves','André Reis','Rita Carvalhal','Vasco Seixas','Leonor Campos','Duarte Godinho','Matilde Tavares','Rodrigo Faria','Beatriz Leal','Gonçalo Medeiros','Isabel Rebelo','Xavier Tavares'];
+const JOBS = ['Product Designer','Software Engineer','UX Researcher','Account Manager','Marketing Lead','Data Analyst','Consultora','Gestor de Projeto','Professora','Community Manager','Head of Sales','Product Owner','Engenheira de Dados','Recrutadora','Estratega','Operations Lead'];
+/* Tabela tag → função (base explicável) */
+const ROLES = {
+  Achiever:{now:'Gestor/a de Projeto',next:'Program Manager',chal:'Head of Delivery'},
+  Energizer:{now:'Community Manager',next:'People & Culture Lead',chal:'Employer Branding Director'},
+  Leader:{now:'Team Lead',next:'Engineering/Area Manager',chal:'Chief of Staff'},
+  Learner:{now:'UX Researcher',next:'Learning Designer',chal:'Head of Research'},
+  Organizer:{now:'Operations Analyst',next:'Operations Lead',chal:'COO de startup'},
+  Planner:{now:'Product Owner',next:'Product Manager',chal:'Head of Product'},
+  Solver:{now:'Software Engineer',next:'Solutions Architect',chal:'CTO'},
+  Strategizer:{now:'Business Analyst',next:'Estratega de Produto',chal:'Head of Strategy'},
+  Translator:{now:'Product Designer',next:'Service Designer',chal:'Design Director'},
+  Communicator:{now:'Content Specialist',next:'Comunicação & Marketing Lead',chal:'CMO'}
+};
+const FIGS = 10;
+const PPL = 9;
+
+/* PRNG determinístico */
+function rng(seed){let s=seed>>>0||1;return()=>((s=Math.imul(s^(s>>>15),2246822507)^Math.imul(s^(s>>>13),3266489909),(s^=s>>>16)>>>0)/4294967296)}
+function hash(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+const pick=(a,r)=>a[Math.floor(r()*a.length)];
+
+/* 30 pessoas fictícias com pesos (para Descobrir) */
+const PEOPLE = (()=>{const r=rng(42);const out=[];
+  for(let i=0;i<30;i++){const w={};
+    for(const d of 'PTC'){const tags=DIMS[d].tags;const n=3+Math.floor(r()*3);const cnt={};let tot=0;
+      for(let k=0;k<n*2;k++){const t=pick(tags,r);const v=1+Math.floor(r()*3);cnt[t]=(cnt[t]||0)+v;tot+=v}
+      w[d]={};for(const t in cnt)w[d][t]=cnt[t]/tot}
+    out.push({name:(NAMES[i%NAMES.length].split(' ')[0])+' '+String.fromCharCode(65+(i*7)%26)+'.',job:JOBS[i%JOBS.length],ppl:(i%PPL)+1,fig:(i%FIGS)+1,w})}
+  return out})();
+
+/* ===================== ESTADO ===================== */
+const KEY='might-v1';
+let S = JSON.parse(localStorage.getItem(KEY)||'null') || {name:'',self:{},tagline:'',fig:1,sent:[],asked:false,inbox:[],accepted:[],screen:'landing'};
+let V = {}; // estado volátil de ecrã
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const UNLOCK=3;
+const unlocked=()=>S.accepted.length>=UNLOCK;
+
+function go(screen,v={}){S.screen=screen;V=v;save();render();window.scrollTo(0,0)}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const figSrc=n=>`assets/fig/f${n}.png`;
+const pplSrc=n=>`assets/ppl/p${n}.png`;
+const first=n=>(n||'Tu').trim().split(/\s+/)[0];
+
+/* ===================== LÓGICA ===================== */
+function makeTagline(t){return `${PH[t.P]}, ${PH[t.T]} e ${PH[t.C]}.`}
+function figFor(t){return (hash(t.P+t.T+t.C)%FIGS)+1}
+
+// Peso = contagem ÷ total na dimensão
+function weights(list){const w={P:{},T:{},C:{}};
+  for(const d of 'PTC'){let tot=0;const c={};for(const m of list){c[m[d]]=(c[m[d]]||0)+1;tot++}
+    for(const t in c)w[d][t]=tot?c[t]/tot:0}
+  return w}
+const sorted=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+const topTag=(o)=>sorted(o)[0]?.[0];
+function allTags(){if(!S.accepted.length)return S.self;const w=weights(S.accepted);return{P:topTag(w.P),T:topTag(w.T),C:topTag(w.C)}}
+
+// Semelhança = % de peso sobreposto (média das 3 dimensões, ou só uma)
+function similarity(a,b,dims='PTC'){let s=0;for(const d of dims){const ks=new Set([...Object.keys(a[d]),...Object.keys(b[d])]);let o=0;for(const k of ks)o+=Math.min(a[d][k]||0,b[d][k]||0);s+=o}return s/dims.length}
+function myWeights(){if(S.accepted.length)return weights(S.accepted);const w={P:{},T:{},C:{}};for(const d of 'PTC')w[d][S.self[d]]=1;return w}
+
+// simular MighT recebido (dados fictícios, enviesado para parecer real)
+let simCount=0;
+function simulateIncoming(n=1){
+  for(let i=0;i<n;i++){const r=rng(Date.now()+simCount*977+i*31);simCount++;
+    const used=new Set([...S.inbox,...S.accepted].map(m=>m.from));
+    const avail=NAMES.filter(x=>!used.has(x));const from=avail.length?pick(avail,r):pick(NAMES,r);
+    const m={id:Date.now()+i+Math.floor(r()*1e5),from,ppl:1+Math.floor(r()*PPL),circle:pick(CIRCLES,r),when:'agora mesmo'};
+    for(const d of 'PTC'){const roll=r();const tags=DIMS[d].tags;
+      // 45% confirma o self; senão tag "popular" desta pessoa; senão aleatória
+      const fav=tags[(hash(S.name+d)%tags.length)];
+      m[d]= roll<.45?S.self[d]: roll<.8?fav: pick(tags,r)}
+    S.inbox.unshift(m)}
+  save()}
+
+/* ===================== ECRÃS ===================== */
+const SCREENS = {};
+
+SCREENS.landing=()=>`<div class="scr blue">
+  <div class="top"><img class="logo" src="assets/logo.svg" alt="MighT" onerror="this.outerHTML='<b>MighT</b>'"><span></span></div>
+  <img class="fig" src="${figSrc(3)}" alt="">
+  <div class="eyebrow dk">Hack talent debt</div>
+  <h1 class="dk">Vê-te pelos olhos de quem te conhece.</h1>
+  <p class="dk">O MighT é um sistema de reconhecimento de talento que te permite visualizar o teu potencial e descobrir novas funções e carreiras, com base em dados.</p>
+  <div style="margin-top:auto"></div>
+  <button class="btn" onclick="go('name')">Criar o meu MighT · 2 min</button>
+  <p class="center muted" style="margin-top:10px">Para começares basta experimentares!</p>
+</div>`;
+
+SCREENS.name=()=>`<div class="scr light">
+  <div class="top"><button class="back" onclick="go('landing')">‹</button><span class="eyebrow">Passo 1 de 6</span><span></span></div>
+  <h1>Faz o teu MighT</h1>
+  <p>Escolhe 3 palavras: a tua <b>personalidade</b> (adjetivos), o teu <b>talento</b> (verbos de ação) e o teu <b>carácter</b> (valores).</p>
+  <label>Como te chamas? (só o primeiro nome)</label>
+  <input id="nm" maxlength="24" placeholder="Ex.: Joana" value="${esc(S.name)}" oninput="document.getElementById('nb').disabled=!this.value.trim()">
+  <div style="margin-top:auto"></div>
+  <button id="nb" class="btn" ${S.name?'':'disabled'} onclick="S.name=document.getElementById('nm').value.trim();go('pick',{d:'P',mode:'self',sel:{...S.self}})">Começar</button>
+</div>`;
+
+// seleção de tags (reutilizada para self e para enviar)
+SCREENS.pick=()=>{const d=V.d,D=DIMS[d],sel=V.sel||{};const order='PTC';const idx=order.indexOf(d);
+  const other=V.mode==='send';const q=other?`${D.qo} ${esc(first(V.to))}?`:D.q;
+  const last=idx===2;
+  return `<div class="scr light">
+  <div class="top"><button class="back" onclick="${idx===0?(other?"go('send',V)":"go('name')"):`go('pick',{...V,d:'${order[idx-1]}'})`}">‹</button><span class="eyebrow">${other?'Manda MighT':'Self MighT'} · ${idx+1}/3</span><span></span></div>
+  <div class="progress">${[0,1,2].map(i=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>
+  <div class="eyebrow">${D.part} · ${D.name}</div>
+  <p>${q}</p>
+  <div class="grid2">${D.tags.map(t=>`<div class="chip ${sel[d]===t?'on':''}" onclick="V.sel={...V.sel,${d}:'${t}'};render()">${t}</div>`).join('')}</div>
+  <button class="btn" ${sel[d]?'':'disabled'} onclick="${last?(other?'finishSend()':'finishSelf()'):`go('pick',{...V,d:'${order[idx+1]}'})`}">${last?(other?'Enviar MighT':'Ver o meu MighT'):'Seguinte'}</button>
+</div>`};
+
+function finishSelf(){S.self={...V.sel};go('loading',{busy:1});setTimeout(()=>{S.tagline=makeTagline(S.self);S.fig=figFor(S.self);go('selfdone')},1600)}
+
+SCREENS.loading=()=>`<div class="scr blue center" style="justify-content:center">
+  <div class="spin"></div><h2>A IA está a criar o teu MighT…</h2><p class="muted">${S.self.P} · ${S.self.T} · ${S.self.C}</p></div>`;
+
+SCREENS.selfdone=()=>`<div class="scr blue">
+  <div class="top"><span></span><span class="eyebrow dk">O teu Self MighT</span><span></span></div>
+  <h1 class="dk center">Boa, ${esc(first(S.name))}! Já conseguiste!</h1>
+  <img class="fig" src="${figSrc(S.fig)}" alt="">
+  <div class="tags3">${'PTC'.split('').map(d=>`<div>${S.self[d]}</div>`).join('')}</div>
+  <p class="center" style="font-size:16px">“${esc(S.tagline)}”</p>
+  <div class="panel" style="padding:12px 14px"><p style="margin:0">Mas não seria bestial descobrir <b>o que os outros veem em ti?</b> Para receberes, começa por dar.</p></div>
+  <button class="btn" onclick="go('send')">Mandar um MighT a alguém</button>
+  <button class="link" onclick="go('home')">Mais tarde</button>
+</div>`;
+
+SCREENS.send=()=>`<div class="scr light">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">Passo 2 · Manda MighT</span><span></span></div>
+  <h1>Reconhece quem te é mais próximo</h1>
+  <p>Escolhe alguém que conheças bem e em quem vês potencial. Vais ver que essa pessoa vai retribuir!</p>
+  <label>Nome (só o primeiro nome)</label>
+  <input id="to" placeholder="Ex.: Rita" value="${esc(V.to||'')}">
+  <label>De que círculo é?</label>
+  <select id="ci">${CIRCLES.map(c=>`<option ${V.circle===c?'selected':''}>${c}</option>`).join('')}</select>
+  <div style="margin-top:auto"></div>
+  <button class="btn" onclick="const to=document.getElementById('to').value.trim();if(!to){toast('Escreve o nome da pessoa');return}go('pick',{mode:'send',d:'P',to,circle:document.getElementById('ci').value,sel:{}})">Escolher as 3 palavras</button>
+</div>`;
+
+function finishSend(){S.sent.push({to:V.to,circle:V.circle,...V.sel,when:Date.now()});save();go('sent',{to:V.to})}
+
+SCREENS.sent=()=>`<div class="scr blue">
+  <div class="top"><span></span><span class="eyebrow dk">MighT enviado</span><span></span></div>
+  <h1 class="dk center">Boa! ${esc(first(V.to))} recebeu o teu MighT 🎉</h1>
+  <img class="fig" src="${figSrc(S.fig)}" style="max-height:200px" alt="">
+  <div class="panel solid">
+    <div class="eyebrow" style="color:var(--btn)">Passo 2B · Pede MighT</div>
+    <h2>Impaciente?</h2>
+    <p>Enquanto esperas que te reconheçam, pede a quem te conhece melhor. Basta um link, ninguém precisa de criar conta.</p>
+    <button class="btn" onclick="askLink()">Pedir MighTs · copiar link</button>
+  </div>
+  <button class="btn sec" onclick="go('send')">Mandar outro MighT</button>
+  <button class="link" onclick="go('home')">Ir para o meu MighT</button>
+</div>`;
+
+function askLink(){const link=`https://might.epic/r/${encodeURIComponent(first(S.name).toLowerCase())}-${(hash(S.name)%9000)+1000}`;
+  S.asked=true;save();
+  const share=()=>{try{navigator.clipboard.writeText(link)}catch(e){}toast('Link copiado: '+link)};
+  if(navigator.share){navigator.share({title:'MighT',text:`${first(S.name)} pede-te um MighT: 3 palavras que o/a descrevem.`,url:link}).catch(share)}else share();
+  // simula respostas a chegar
+  setTimeout(()=>{simulateIncoming(1);toast('📩 Recebeste um MighT novo!');if(S.screen==='home'||S.screen==='inbox')render()},2500)}
+
+SCREENS.home=()=>{const n=S.accepted.length;const pending=S.inbox.length;const t=allTags();
+  return `<div class="scr blue">
+  <div class="center"><div class="dk" style="font-size:20px">Olá,</div><h1 class="dk" style="margin-top:0">${esc(S.name)}</h1></div>
+  ${unlocked()?`<button class="btn" style="width:auto;margin:0 auto;padding:10px 18px" onclick="go('all')">VER ALL MIGHT</button>`:`<div class="center dk" style="font-weight:600">${n}/${UNLOCK} MighTs aceites para desbloquear</div><div class="progress" style="max-width:220px;margin:8px auto">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
+  <img class="fig" src="${figSrc(S.fig)}" alt="">
+  <div class="tags3">${'PTC'.split('').map(d=>`<div>${S.self[d]}</div>`).join('')}</div>
+  <div class="panel">
+    <div class="row" onclick="go('inbox')"><div class="ico">📩</div><div><b>RECEBIDOS</b><small>${pending?pending+' à espera de resposta':'Aceita ou recusa MighTs'}</small></div><span class="ch">›</span></div>
+    <div class="row" onclick="go('send')"><div class="ico">💌</div><div><b>MANDA / PEDE MIGHT</b><small>${S.sent.length} enviados</small></div><span class="ch">›</span></div>
+    <div class="row ${unlocked()?'':'lock'}" onclick="gate('all')"><div class="ico">${unlocked()?'👥':'🔒'}</div><div><b>ALL MIGHT & STATS</b><small>Como os outros te veem</small></div><span class="ch">›</span></div>
+    <div class="row ${unlocked()?'':'lock'}" onclick="gate('card')"><div class="ico">${unlocked()?'🎴':'🔒'}</div><div><b>O MEU CARD</b><small>Descarrega ou partilha</small></div><span class="ch">›</span></div>
+    <div class="row ${unlocked()?'':'lock'}" onclick="gate('discover')"><div class="ico">${unlocked()?'🔎':'🔒'}</div><div><b>PESSOAS COMO TU</b><small>Por % de semelhança</small></div><span class="ch">›</span></div>
+    <div class="row ${unlocked()?'':'lock'}" onclick="gate('jobs')"><div class="ico">${unlocked()?'🚀':'🔒'}</div><div><b>FUNÇÕES IDEAIS</b><small>O teu próximo passo</small></div><span class="ch">›</span></div>
+  </div>
+  <button class="link" onclick="if(confirm('Recomeçar do zero?')){localStorage.removeItem(KEY);location.reload()}">Recomeçar</button>
+</div>`};
+
+function gate(s){if(unlocked())go(s);else{toast(`Falta${UNLOCK-S.accepted.length>1?'m':''} ${UNLOCK-S.accepted.length} MighT${UNLOCK-S.accepted.length>1?'s':''} aceite${UNLOCK-S.accepted.length>1?'s':''} para desbloquear`);go('inbox')}}
+
+SCREENS.inbox=()=>`<div class="scr purple">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">MighTs recebidos</span><span></span></div>
+  <h1>Agora é uma questão de tempo.</h1>
+  <p class="muted">${S.accepted.length}/${UNLOCK} aceites para desbloquear o teu perfil. Nenhum MighT fica público sem o teu consentimento.</p>
+  ${S.inbox.length?'':`<div class="panel" style="padding:14px"><p>Ainda não tens MighTs à espera.</p><button class="btn dk2" onclick="askLink()">Pedir MighTs · copiar link</button></div>`}
+  ${S.inbox.map(m=>`<div class="panel" style="padding:12px 14px">
+    <div style="display:flex;gap:12px;align-items:center"><img class="av" src="${pplSrc(m.ppl)}" alt=""><div><b>${esc(m.from)}</b><br><small class="muted">${m.circle} · ${m.when}</small></div></div>
+    <div class="tags3" style="margin:10px 0 6px">${'PTC'.split('').map(d=>`<div>${m[d]}</div>`).join('')}</div>
+    <div style="display:flex;gap:8px"><button class="btn dk2" style="margin:0" onclick="respond(${m.id},true)">Aceitar</button><button class="btn sec" style="margin:0" onclick="respond(${m.id},false)">Recusar</button></div>
+  </div>`).join('')}
+  ${S.accepted.length?`<div class="eyebrow" style="margin-top:20px">Aceites · ${S.accepted.length}</div>`+S.accepted.slice(0,6).map(m=>`<div class="row"><img class="av" src="${pplSrc(m.ppl)}"><div><b>${esc(m.from)}</b><small>${m.circle} · ${m.P} · ${m.T} · ${m.C}</small></div></div>`).join(''):''}
+</div>`;
+
+function respond(id,ok){const i=S.inbox.findIndex(m=>m.id===id);if(i<0)return;const m=S.inbox.splice(i,1)[0];
+  const was=unlocked();if(ok)S.accepted.push(m);save();
+  if(ok&&!was&&unlocked()){go('unlocked')}else{render();toast(ok?'MighT aceite ✓':'MighT recusado')}}
+
+SCREENS.unlocked=()=>`<div class="scr purple center" style="justify-content:center">
+  <div style="font-size:54px">🔓</div>
+  <h1>Perfil desbloqueado!</h1>
+  <p>Recebeste ${S.accepted.length} MighTs. Já podes ver o teu <b>All MighT</b>: tu, pelos olhos dos outros.</p>
+  <img class="fig" src="${figSrc(S.fig)}" style="max-height:220px" alt="">
+  <button class="btn dk2" onclick="go('all')">Ver o meu All MighT</button>
+</div>`;
+
+SCREENS.all=()=>{const f=V.circle||'Todos';const list=f==='Todos'?S.accepted:S.accepted.filter(m=>m.circle===f);
+  const w=weights(list);const self=S.self;
+  // Confirmados / superpoderes secretos / talentos escondidos
+  const conf=[],sp=[],hid=[];
+  for(const d of 'PTC'){const ws=w[d];if((ws[self[d]]||0)>0)conf.push([self[d],ws[self[d]]]);else hid.push(self[d]);
+    for(const [t,v] of sorted(ws))if(t!==self[d]&&v>=.25)sp.push([t,v])}
+  const pct=Math.round(conf.length/3*100);
+  const allW=[];for(const d of 'PTC')for(const [t,v] of Object.entries(w[d]))allW.push([t,v,d]);
+  const circles=['Todos',...new Set(S.accepted.map(m=>m.circle))];
+  const topP=sorted(w.P)[0];
+  return `<div class="scr purple">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">All MighT · ${list.length} MighTs</span><button class="back" style="font-size:14px" onclick="go('card')">Card ›</button></div>
+  <div class="seg">${circles.map(c=>`<button class="${c===f?'on':''}" onclick="V.circle='${c}';render()">${c}</button>`).join('')}</div>
+  ${list.length?`
+  <div class="eyebrow">O que os outros dizem de ti</div>
+  <div class="cloud">${allW.sort((a,b)=>b[1]-a[1]).map(([t,v,d])=>`<span style="font-size:${14+v*26}px;color:${d==='P'?'#A7CDF3':d==='T'?'#fff':'#FFE5C7'}" title="${DIMS[d].name}">${t}</span>`).join('')}</div>
+  <div class="panel solid">
+    <div class="eyebrow">Self vs. All MighT</div>
+    <div style="display:flex;align-items:center;gap:14px;margin:8px 0">
+      <svg width="64" height="64" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#A9C6DE" stroke-width="5"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="#144B86" stroke-width="5" stroke-dasharray="${pct} ${100-pct}" stroke-dashoffset="25"/></svg>
+      <div><div style="font-size:34px;font-weight:800;color:var(--dblue)">${pct}%</div><small>${conf.length} das tuas 3 escolhas foram confirmadas pelos outros.</small></div>
+    </div>
+    ${topP?`<p class="pill p-sp" style="display:block">⚡ ${Math.round(topP[1]*100)}% escolheram <b>${topP[0]}</b> para a tua personalidade.</p>`:''}
+    <div style="margin-top:12px"><span class="badge" style="background:var(--ok)">Confirmados</span><p class="muted" style="font-size:13px">O que dizes de ti e os outros confirmam</p>${conf.map(([t,v])=>`<span class="pill p-ok">${t} <b>${Math.round(v*100)}%</b></span>`).join('')||'<small>—</small>'}</div>
+    <div style="margin-top:12px"><span class="badge" style="background:var(--sp)">Superpoderes secretos</span><p class="muted" style="font-size:13px">O que os outros veem e tu não</p>${sp.map(([t,v])=>`<span class="pill p-sp">${t} <b>${Math.round(v*100)}%</b></span>`).join('')||'<small>—</small>'}</div>
+    <div style="margin-top:12px"><span class="badge" style="background:var(--hid)">Talentos escondidos</span><p class="muted" style="font-size:13px">O que dizes de ti e os outros ainda não sabem</p>${hid.map(t=>`<span class="pill p-hid">${t}</span>`).join('')||'<small>—</small>'}</div>
+  </div>
+  <div class="panel" style="padding:12px 14px">
+    ${'PTC'.split('').map(d=>`<div style="margin:8px 0"><small class="eyebrow">${DIMS[d].part} · ${DIMS[d].name}</small>${sorted(w[d]).slice(0,3).map(([t,v])=>`<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px"><span>${t}</span><span>${Math.round(v*100)}%</span></div><div class="bar"><i style="width:${v*100}%"></i></div>`).join('')}</div>`).join('')}
+    <small class="muted">Peso = nº de vezes que a tag foi escolhida ÷ total de MighTs nessa dimensão.</small>
+  </div>`:'<p>Sem MighTs neste círculo.</p>'}
+  <button class="btn dk2" onclick="go('card')">Descarregar o MighT Card</button>
+</div>`};
+
+SCREENS.card=()=>{setTimeout(drawCard,30);const fmt=V.fmt||'portrait';
+  return `<div class="scr navy">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">Passo 4 · MighT Card</span><span></span></div>
+  <h2>Tu, pelos olhos dos outros.</h2>
+  <div class="seg"><button class="${fmt==='portrait'?'on':''}" onclick="V.fmt='portrait';render()">Retrato</button><button class="${fmt==='linkedin'?'on':''}" onclick="V.fmt='linkedin';render()">LinkedIn</button></div>
+  <canvas id="cv" class="card-prev"></canvas>
+  <button class="btn" onclick="downloadCard()">⬇ Descarregar PNG</button>
+  <p class="center muted">Publicavas? Agora já te podes apresentar ao mundo pelo teu talento, mais do que pela tua experiência.</p>
+  <button class="btn sec" onclick="go('discover')">Descobrir pessoas como tu ›</button>
+</div>`};
+
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function wrap(x,text,cx,y,maxW,lh){const words=text.split(' ');let line='';const lines=[];for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}lines.push(line);lines.forEach((l,i)=>x.fillText(l,cx,y+i*lh));return lines.length}
+async function drawCard(){const cv=document.getElementById('cv');if(!cv)return;const fmt=V.fmt||'portrait';
+  const W=fmt==='portrait'?1080:1584,H=fmt==='portrait'?1440:396*2;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2D6FD0');g.addColorStop(1,'#0B2F7A');x.fillStyle=g;roundRect(x,0,0,W,H,40);x.fill();
+  const t=allTags();const img=await loadImg(figSrc(S.fig));
+  const circles=[...new Set(S.accepted.map(m=>m.circle))].join(' · ');
+  x.fillStyle='#fff';x.textAlign='center';
+  if(fmt==='portrait'){
+    if(img){const s=720,ix=(W-s)/2;x.save();roundRect(x,ix,100,s,s,48);x.clip();x.drawImage(img,ix,100,s,s);x.restore()}
+    x.font='800 84px Mona, sans-serif';x.fillText(S.name,W/2,930);
+    x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=2;x.beginPath();x.moveTo(80,980);x.lineTo(W-80,980);x.moveTo(80,1080);x.lineTo(W-80,1080);x.stroke();
+    x.font='500 44px Mona, sans-serif';[t.P,t.T,t.C].forEach((s,i)=>x.fillText(s,W/6*(1+2*i),1045));
+    x.font='400 38px Mona, sans-serif';wrap(x,S.tagline,W/2,1160,W-200,50);
+    x.font='600 28px Mona, sans-serif';x.fillStyle='rgba(255,255,255,.75)';x.fillText(`${S.accepted.length} MighTs · ${circles}`,W/2,1350);
+    x.font='800 36px Mona, sans-serif';x.fillStyle='#C5F000';x.textAlign='left';x.fillText('MighT',70,100);
+  }else{
+    if(img){const s=600,iy=(H-s)/2;x.save();roundRect(x,70,iy,s,s,44);x.clip();x.drawImage(img,70,iy,s,s);x.restore()}
+    x.textAlign='left';const L=700;
+    x.font='800 36px Mona, sans-serif';x.fillStyle='#C5F000';x.fillText('MighT · pelos olhos dos outros',L,150);
+    x.fillStyle='#fff';x.font='800 92px Mona, sans-serif';x.fillText(S.name,L,270);
+    x.font='600 46px Mona, sans-serif';x.fillText(`${t.P}  ·  ${t.T}  ·  ${t.C}`,L,370);
+    x.font='400 38px Mona, sans-serif';wrap(x,S.tagline,L,470,W-L-80,52);
+    x.font='600 28px Mona, sans-serif';x.fillStyle='rgba(255,255,255,.75)';x.fillText(`${S.accepted.length} MighTs · ${circles}`,L,H-80);
+  }}
+function downloadCard(){const cv=document.getElementById('cv');try{const a=document.createElement('a');a.download=`might-card-${first(S.name).toLowerCase()}.png`;a.href=cv.toDataURL('image/png');a.click();toast('Card descarregado ✓')}catch(e){toast('Abre a app por um servidor local (ver README) para descarregar.')}}
+
+SCREENS.discover=()=>{const dim=V.dim||'PTC';const me=myWeights();
+  const list=PEOPLE.map(p=>({...p,sim:similarity(me,p.w,dim)})).sort((a,b)=>b.sim-a.sim).slice(0,8);
+  return `<div class="scr purple">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">Passo 5 · Pessoas como tu</span><span></span></div>
+  <h1>Quem tem um MighT parecido com o teu</h1>
+  <div class="seg">${[['PTC','Tudo'],['P','Personalidade'],['T','Poder'],['C','Carácter']].map(([k,l])=>`<button class="${dim===k?'on':''}" onclick="V.dim='${k}';render()">${l}</button>`).join('')}</div>
+  ${list.map((p,i)=>{const common=[],diff=[];for(const d of 'PTC'){const mt=topTag(me[d]),pt=topTag(p.w[d]);if(mt===pt)common.push(mt);else diff.push([d,mt,pt])}
+    const big=diff[0];
+    return `<div class="panel" style="padding:12px 14px">
+    <div style="display:flex;gap:12px;align-items:center"><img class="av" src="${figSrc(p.fig)}" style="object-fit:contain;background:rgba(255,255,255,.2)"><div style="flex:1"><b>${esc(p.name)}</b> ${i===0?'<span class="badge" style="background:#C5F000;color:#1C1E28">Mais parecida</span>':''}<br><small class="muted">${p.job}</small></div><div style="font-size:24px;font-weight:800">${Math.round(p.sim*100)}%</div></div>
+    <div class="bar"><i style="width:${p.sim*100}%"></i></div>
+    <small>Em comum: ${common.length?common.map(c=>`<b>${c}</b>`).join(', '):'—'}${big?` · Maior diferença (${DIMS[big[0]].name}): tu <b>${big[1]}</b>, ${esc(p.name.split(' ')[0])} <b>${big[2]}</b>`:''}</small>
+  </div>`}).join('')}
+  <p class="muted" style="font-size:12.5px">Semelhança = % de peso sobreposto entre as tuas tags e as da outra pessoa. Dados fictícios.</p>
+  <button class="btn dk2" onclick="go('jobs')">Ver funções ideais ›</button>
+</div>`};
+
+SCREENS.jobs=()=>{const me=myWeights();const t=allTags();
+  // funções das 5 pessoas mais parecidas
+  const sims=PEOPLE.map(p=>({...p,sim:similarity(me,p.w)})).sort((a,b)=>b.sim-a.sim).slice(0,5);
+  const talents=sorted(me.T).slice(0,2).map(e=>e[0]);
+  const r1=ROLES[talents[0]]||ROLES.Solver;const r2=ROLES[talents[1]]||null;
+  const why=(r,tal)=>`Os outros veem-te como <b>${t.P}</b> e <b>${tal}</b>, com <b>${t.C}</b> como valor: ${PH[tal].replace(/\.$/,'')} é exatamente o que um/a ${r.next} faz todos os dias.`;
+  return `<div class="scr navy">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><span class="eyebrow">Passo 6 · Funções ideais</span><span></span></div>
+  <h1>O teu próximo passo</h1>
+  <p class="muted">Hipóteses, não verdades: baseadas no teu All MighT e no que fazem pessoas como tu.</p>
+  ${[[r1,talents[0]],...(r2?[[r2,talents[1]]]:[])].map(([r,tal],i)=>`<div class="panel" style="padding:14px">
+    <div class="eyebrow">${i===0?'Melhor encaixe':'Alternativa'} · via ${tal}</div>
+    <h2>${r.next}</h2>
+    <div class="path"><div><b>AGORA</b>${r.now}</div><div><b>PRÓXIMO</b>${r.next}</div><div><b>DESAFIO</b>${r.chal}</div></div>
+    <div class="why">«${why(r,tal)}»</div>
+  </div>`).join('')}
+  <div class="eyebrow" style="margin-top:20px">O que fazem pessoas como tu</div>
+  <div class="panel">${sims.map(p=>`<div class="row" style="cursor:default"><img class="av" src="${figSrc(p.fig)}" style="object-fit:contain;background:rgba(255,255,255,.2)"><div><b>${p.job}</b><small>${esc(p.name)} · ${Math.round(p.sim*100)}% semelhante</small></div></div>`).join('')}</div>
+  <p class="center muted" style="margin-top:16px">Surgem novas funções mais depressa do que novos títulos.</p>
+  <button class="btn" onclick="go('home')">Voltar ao meu MighT</button>
+  <button class="btn sec" onclick="go('send')">Mandar mais um MighT</button>
+</div>`};
+
+/* ===================== RENDER ===================== */
+function render(){
+  if(!SCREENS[S.screen])S.screen='landing';
+  if(S.screen==='pick'&&!V.d)V={d:'P',mode:'self',sel:{...S.self}};
+  if(S.screen==='loading'&&!S.tagline&&!V.busy)S.screen='name';
+  // sem self MighT ainda → só ecrãs do passo 1
+  if(!S.self.C&&!['landing','name','pick','loading'].includes(S.screen))S.screen='landing';
+  document.getElementById('app').innerHTML=SCREENS[S.screen]()+
+    (S.self.C?`<button class="demo" title="Demo: simula 3 MighTs recebidos da sala" onclick="simulateIncoming(3);toast('📩 3 MighTs novos da sala');go('inbox')">DEMO +3</button>`:'');
+}
+// Link de demonstração: index.html#demo (perfil fictício já desbloqueado) · #demo-card, #demo-all, etc.
+if(location.hash.startsWith('#demo')){
+  S={name:'Joana',self:{P:'Clever',T:'Solver',C:'Integrity'},tagline:'',fig:1,sent:[{to:'Rita',circle:'Colegas',P:'Wise',T:'Leader',C:'Courage'}],asked:true,inbox:[],accepted:[],screen:'home'};
+  S.tagline=makeTagline(S.self);S.fig=figFor(S.self);simulateIncoming(5);S.accepted=S.inbox.splice(0,4);
+  const sc=location.hash.slice(6);if(sc&&SCREENS[sc])S.screen=sc;save();history.replaceState(null,'',location.pathname);
+}
+render();
+</script>
+</body>
+</html>
